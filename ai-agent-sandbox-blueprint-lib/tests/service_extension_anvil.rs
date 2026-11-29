@@ -552,7 +552,7 @@ async fn real_extension_extends_and_reaper_honors_extended_deadline() -> Result<
     .await;
     let receipt = await_receipt(&provider, hash).await;
 
-    let topic = format!("{:#x}", keccak256(b"ServiceExtended(uint64,uint64,uint256)"));
+    let topic = format!("{:#x}", keccak256(b"ServiceExtended(uint64,uint64,uint64,uint256)"));
     let emitted = receipt["logs"]
         .as_array()
         .expect("receipt logs")
