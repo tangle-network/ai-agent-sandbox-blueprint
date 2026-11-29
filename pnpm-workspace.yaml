@@ -2,6 +2,18 @@ packages:
   - 'ui'
   - 'packages/*'
 
+# pnpm 11 refuses an install whose dependencies have unreviewed build scripts
+# (ERR_PNPM_IGNORED_BUILDS). esbuild and @parcel/watcher fetch or check their
+# native binaries, and browser-agent-driver (the ui e2e driver) patches its
+# providers. canvas (pdfjs-dist's optional native renderer) and ffmpeg-static
+# (a binary download) are denied; allow one here when a test needs it.
+allowBuilds:
+  esbuild: true
+  '@parcel/watcher': true
+  '@tangle-network/browser-agent-driver': true
+  canvas: false
+  ffmpeg-static: false
+
 minimumReleaseAgeExclude:
   - '@tangle-network/agent-interface@0.36.0'
   - '@tangle-network/sandbox-ui@0.90.3'
