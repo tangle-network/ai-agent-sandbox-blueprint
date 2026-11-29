@@ -4,8 +4,8 @@ use ai_agent_sandbox_blueprint_lib::workflows::{
     WorkflowEntry, WorkflowStatusError, workflow_key, workflow_runtime_status_for_owner, workflows,
 };
 use ai_agent_sandbox_blueprint_lib::{
-    JOB_WORKFLOW_TICK, JsonResponse, SandboxCreateOutput, ServiceExtensionConfig,
-    bootstrap_workflows_from_chain, router, service_extension::spawn_extension_watcher,
+    JOB_WORKFLOW_TICK, JsonResponse, SandboxCreateOutput, bootstrap_workflows_from_chain, router,
+    service_extension::{ServiceExtensionConfig, spawn_extension_watcher},
 };
 use axum::extract::Path;
 use axum::http::StatusCode;
