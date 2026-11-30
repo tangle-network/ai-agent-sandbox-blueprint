@@ -108,7 +108,7 @@ in {
     npmPackage = "prime-agent";
     entry = "dist/bundle/cli.js";
     lockfileDir = ../npm-locks/prime;
-    npmDepsHash = "sha256-pWRXFDNrmPAideo62eqUzC/17Z1y5jR9vcMIjKLpOv4=";
+    npmDepsHash = "sha256-xNo0DHN7Z5t2rbBYIpBZZWTpSltKJjz+it3eENtfl3k=";
     wrapperArgs = ''
       --set-default PRIME_AGENT_INSTALL_UV 1 \
       --prefix PATH : ${lib.makeBinPath [ pkgs.uv pkgs.python313 ]}
