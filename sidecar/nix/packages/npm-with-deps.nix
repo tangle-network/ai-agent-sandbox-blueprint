@@ -96,7 +96,7 @@ in {
     npmPackage = "@earendil-works/pi-coding-agent";
     entry = "dist/cli.js";
     lockfileDir = ../npm-locks/pi;
-    npmDepsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    npmDepsHash = "sha256-WXeF2YdRhwn4dSFCyoctgsBMsMrrcAd6w9S4Gn73HmQ=";
     makeCacheWritable = true;
     fetcherVersion = 2;
     license = lib.licenses.mit;
@@ -108,7 +108,7 @@ in {
     npmPackage = "prime-agent";
     entry = "dist/bundle/cli.js";
     lockfileDir = ../npm-locks/prime;
-    npmDepsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    npmDepsHash = "sha256-ehOEfppOJ1HwmlzrviRdOe5A1KzxhK6+EHs+Qdy0Zwg=";
     wrapperArgs = ''
       --set-default PRIME_AGENT_INSTALL_UV 1 \
       --prefix PATH : ${lib.makeBinPath [ pkgs.uv pkgs.python313 ]}
