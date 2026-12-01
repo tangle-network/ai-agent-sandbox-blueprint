@@ -96,7 +96,7 @@ in {
     npmPackage = "@earendil-works/pi-coding-agent";
     entry = "dist/cli.js";
     lockfileDir = ../npm-locks/pi;
-    npmDepsHash = "sha256-6Z/fk0jGbDJ8Ne52hqHPUvy0ATAB91MB6SYzJBL3i9A=";
+    npmDepsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
     makeCacheWritable = true;
     fetcherVersion = 2;
     license = lib.licenses.mit;
@@ -108,7 +108,7 @@ in {
     npmPackage = "prime-agent";
     entry = "dist/bundle/cli.js";
     lockfileDir = ../npm-locks/prime;
-    npmDepsHash = "sha256-FwqbVqn5ebywQN9iaKEQ3l9Ulzdlsw3AHQ23YjXmi/w=";
+    npmDepsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
     wrapperArgs = ''
       --set-default PRIME_AGENT_INSTALL_UV 1 \
       --prefix PATH : ${lib.makeBinPath [ pkgs.uv pkgs.python313 ]}
@@ -122,7 +122,7 @@ in {
     npmPackage = "openclaw";
     entry = "openclaw.mjs";
     lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-p8hhghqs/UPK7uFeS9xN283YsVJ0Qj7W1QRSEipM04A=";
+    npmDepsHash = "sha256-FYkD12yJHgKwhz2P3pxGyrS9AJNkgUvi7V42S3w8OEs=";
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
