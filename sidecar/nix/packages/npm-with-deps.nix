@@ -96,7 +96,7 @@ in {
     npmPackage = "@earendil-works/pi-coding-agent";
     entry = "dist/cli.js";
     lockfileDir = ../npm-locks/pi;
-    npmDepsHash = "sha256-jTOBMK0/4Nc62Wj2iTOUH7ylRh9pCsSht7MLZTZ/qc4=";
+    npmDepsHash = "sha256-6Z/fk0jGbDJ8Ne52hqHPUvy0ATAB91MB6SYzJBL3i9A=";
     makeCacheWritable = true;
     fetcherVersion = 2;
     license = lib.licenses.mit;
