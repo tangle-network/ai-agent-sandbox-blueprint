@@ -22,7 +22,7 @@ overrides:
   esbuild: '>=0.28.1 <0.29'
   '@tiptap/core': '>=3.30.4 <4'
   undici: '>=7.29.1 <8'
-  ws: '>=8.21.0 <9'
+  ws: '>=8.23.0 <9'
   rollup: '>=4.59.0 <5'
   postcss: '>=8.5.23 <9'
   immutable: '>=5.1.5 <6'

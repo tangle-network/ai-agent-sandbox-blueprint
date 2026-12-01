@@ -8,6 +8,7 @@
   "overrides": {
     "get-uri@6": {
       "basic-ftp": "^6.2.1"
-    }
+    },
+    "ws": "8.23.0"
   }
 }
