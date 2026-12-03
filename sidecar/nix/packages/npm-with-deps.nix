@@ -92,12 +92,19 @@ let
       cp ${../npm-locks/openclaw/package.json} "$out/package.json"
       cp ${../npm-locks/openclaw/npm-shrinkwrap.json} "$out/npm-shrinkwrap.json"
       rm -f "$out/package-lock.json"
-      # Published openclaw 2026.7.1-2 and its extension package.json files still pin ws 8.21.0.
-      # The catalogue lock/overrides raise the runtime copy to 8.23.0; scrub the source tree so
-      # npm offline install does not re-request the vulnerable tarball.
-      find "$out" -type f -name package.json -print0 | xargs -0 sed -i 's/"ws": "8.21.0"/"ws": "8.23.0"/g'
-      if [[ -f "$out/package.published.json" ]]; then
-        sed -i 's/"ws": "8.21.0"/"ws": "8.23.0"/g' "$out/package.published.json"
+      # Published openclaw 2026.7.1-2 ships ws 8.21.0 in package.json, extension manifests,
+      # and a bundled shrinkwrap. Catalogue lock raises the runtime copy to 8.23.0; scrub every
+      # residual 8.21.0 ws pin so npm offline install cannot re-request that tarball.
+      find "$out" -type f \( -name package.json -o -name npm-shrinkwrap.json -o -name package-lock.json \) -print0         | xargs -0 sed -i \
+          -e 's|"ws": "8.21.0"|"ws": "8.23.0"|g' \
+          -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.0.tgz|g' \
+          -e 's|"ws": "8.21.0"|"ws": "8.23.0"|g'
+      # Belt-and-suspenders: any leftover ws-8.21.0 string in the runtime source.
+      find "$out" -type f -print0 | xargs -0 grep -Il 'ws-8.21.0'         | xargs -r sed -i 's|ws-8.21.0|ws-8.23.0|g'
+      if grep -R -n 'ws-8.21.0\|"ws": "8.21.0"' "$out" >/tmp/openclaw-ws821.still; then
+        echo "openclaw source still pins ws 8.21.0:" >&2
+        cat /tmp/openclaw-ws821.still >&2
+        exit 1
       fi
     '';
   };
