@@ -73,6 +73,9 @@
       },
       "optionalDependencies": {
         "sqlite-vec": "0.1.9"
+      },
+      "overrides": {
+        "ws": "8.23.0"
       }
     },
     "node_modules/@agentclientprotocol/sdk": {
@@ -175,7 +178,7 @@
         "google-auth-library": "^10.3.0",
         "p-retry": "^4.6.2",
         "protobufjs": "^7.5.4",
-        "ws": "^8.18.0"
+        "ws": "8.23.0"
       },
       "engines": {
         "node": ">=20.0.0"
@@ -357,7 +360,7 @@
       "license": "Apache-2.0",
       "dependencies": {
         "@opentelemetry/semantic-conventions": "^1.40.0",
-        "ws": "^8.18.0",
+        "ws": "8.23.0",
         "zod": "^3.25.0 || ^4.0.0",
         "zod-to-json-schema": "^3.25.0"
       },
@@ -477,7 +480,7 @@
         "google-auth-library": "^10.3.0",
         "p-retry": "^4.6.2",
         "protobufjs": "^7.5.4",
-        "ws": "^8.18.0"
+        "ws": "8.23.0"
       },
       "engines": {
         "node": ">=20.0.0"
@@ -498,7 +501,7 @@
       "license": "Apache-2.0",
       "dependencies": {
         "@opentelemetry/semantic-conventions": "^1.40.0",
-        "ws": "^8.18.0",
+        "ws": "8.23.0",
         "zod": "^3.25.0 || ^4.0.0",
         "zod-to-json-schema": "^3.25.0"
       },
@@ -889,7 +892,7 @@
         "@aws-sdk/credential-provider-node": ">=3.972.0 <4",
         "@smithy/hash-node": ">=4.3.0 <5",
         "@smithy/signature-v4": ">=5.4.0 <6",
-        "ws": "^8.18.0",
+        "ws": "8.23.0",
         "zod": "^3.25 || ^4.0"
       },
       "peerDependenciesMeta": {
@@ -1020,9 +1023,9 @@
       }
     },
     "node_modules/@openclaw/ai/node_modules/ws": {
-      "version": "8.21.0",
-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz",
-      "integrity": "sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==",
+      "version": "8.23.0",
+      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
+      "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
       "license": "MIT",
       "engines": {
         "node": ">=10.0.0"
@@ -3019,7 +3022,7 @@
       "license": "MIT",
       "dependencies": {
         "https-proxy-agent": "^7.0.1",
-        "ws": "^8.13.0",
+        "ws": "8.23.0",
         "yargs": "^17.7.2"
       },
       "bin": {
@@ -3122,7 +3125,7 @@
         "@aws-sdk/credential-provider-node": ">=3.972.0 <4",
         "@smithy/hash-node": ">=4.3.0 <5",
         "@smithy/signature-v4": ">=5.4.0 <6",
-        "ws": "^8.18.0",
+        "ws": "8.23.0",
         "zod": "^3.25 || ^4.0"
       },
       "peerDependenciesMeta": {

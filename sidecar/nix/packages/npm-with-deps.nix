@@ -91,6 +91,7 @@ let
       mv "$out/package.json" "$out/package.published.json"
       cp ${../npm-locks/openclaw/package.json} "$out/package.json"
       cp ${../npm-locks/openclaw/npm-shrinkwrap.json} "$out/npm-shrinkwrap.json"
+      rm -f "$out/package-lock.json"
     '';
   };
 in {
@@ -126,10 +127,12 @@ in {
     npmPackage = "openclaw";
     entry = "openclaw.mjs";
     lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-gesjAXXh0Y9y/HKrgMRsd0M75j+AfD5pcptcgte7Nd4=";
+    npmDepsHash = "sha256-eDM5t4WQqibWHFWr/+g+Abf6piWiDvr3ipgkRiqyuJg=";
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
+    makeCacheWritable = true;
+    fetcherVersion = 2;
     license = lib.licenses.mit;
     # openclaw 2026.7.1-2 / @openclaw/fs-safe 0.4.1 still pass gzip: to tar.x;
     # tar 8 removed that option (auto-detects gzip from magic for file archives).
