@@ -20,8 +20,6 @@ let
     license ? lib.licenses.unfree,
     # Optional shell run after the tree is copied to $out (before wrapping).
     extraInstallCommands ? "",
-    # Optional shell appended inside fetchNpmDeps (fixed-output; may use network).
-    npmDepsPostFetch ? "",
   }: pkgs.stdenv.mkDerivation {
     pname = name;
     inherit version src makeCacheWritable;
@@ -39,15 +37,12 @@ let
     dontBuild = true;
     NIX_NPM_FETCHER_VERSION = toString fetcherVersion;
 
-    npmDeps = (pkgs.fetchNpmDeps {
+    npmDeps = pkgs.fetchNpmDeps {
       name = "${name}-npm-deps";
       src = lockfileDir;
       hash = npmDepsHash;
       inherit fetcherVersion;
-    }).overrideAttrs (old: lib.optionalAttrs (npmDepsPostFetch != "") {
-      nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ pkgs.cacert pkgs.nodejs_24 ];
-      postInstall = (old.postInstall or "") + npmDepsPostFetch;
-    });
+    };
 
     installPhase = ''
       runHook preInstall
@@ -138,29 +133,50 @@ in {
     license = lib.licenses.mit;
   };
 
-  openclaw = mkNpmCli {
-    name = "openclaw";
-    version = openclawVersion;
-    npmPackage = "openclaw";
-    entry = "openclaw.mjs";
-    lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-    src = openclawSource;
-    installSourceTree = true;
-    restorePackageJsonFrom = "package.published.json";
-    makeCacheWritable = false;
-    fetcherVersion = 2;
-    npmDepsPostFetch = ''
-      export npm_config_cache="$out"
-      # npm may still ask for ws@8.21.0 from nested package packuments even when the
-      # catalogue shrinkwrap only pins 8.23.0; seed the tarball so offline install can proceed.
-      npm cache add ws@8.21.0
-    '';
-    license = lib.licenses.mit;
-    # openclaw 2026.7.1-2 / @openclaw/fs-safe 0.4.1 still pass gzip: to tar.x;
-    # tar 8 removed that option (auto-detects gzip from magic for file archives).
-    extraInstallCommands = ''
-      python3 ${../npm-locks/openclaw/strip-tar8-gzip.py} "$runtime_root"
-    '';
-  };
+  openclaw =
+    let
+      openclawNpmDepsBase = pkgs.fetchNpmDeps {
+        name = "openclaw-npm-deps-base";
+        src = ../npm-locks/openclaw;
+        # Base catalogue lock cache (ws 8.23.0 only).
+        hash = "sha256-t0pDKtzeSuA+Sg4M1wWW4PSaW/i9D31tVzZALrqPOGU=";
+        fetcherVersion = 2;
+      };
+      openclawNpmDeps = pkgs.stdenvNoCC.mkDerivation {
+        name = "openclaw-npm-deps";
+        nativeBuildInputs = [ pkgs.nodejs_24 pkgs.cacert ];
+        dontUnpack = true;
+        outputHashMode = "recursive";
+        outputHashAlgo = "sha256";
+        outputHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+        buildPhase = ''
+          mkdir -p "$out"
+          cp -a ${openclawNpmDepsBase}/. "$out/"
+          chmod -R u+w "$out"
+          export npm_config_cache="$out"
+          npm cache add ws@8.21.0
+        '';
+        installPhase = "true";
+      };
+      base = mkNpmCli {
+        name = "openclaw";
+        version = openclawVersion;
+        npmPackage = "openclaw";
+        entry = "openclaw.mjs";
+        lockfileDir = ../npm-locks/openclaw;
+        # Unused: overridden below. Keep a placeholder hash for the mkNpmCli interface.
+        npmDepsHash = "sha256-t0pDKtzeSuA+Sg4M1wWW4PSaW/i9D31tVzZALrqPOGU=";
+        src = openclawSource;
+        installSourceTree = true;
+        restorePackageJsonFrom = "package.published.json";
+        makeCacheWritable = false;
+        fetcherVersion = 2;
+        license = lib.licenses.mit;
+        extraInstallCommands = ''
+          python3 ${../npm-locks/openclaw/strip-tar8-gzip.py} "$runtime_root"
+        '';
+      };
+    in base.overrideAttrs (old: {
+      npmDeps = openclawNpmDeps;
+    });
 }
