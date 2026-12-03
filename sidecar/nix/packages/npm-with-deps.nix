@@ -98,12 +98,9 @@ let
       find "$out" -type f \( -name package.json -o -name npm-shrinkwrap.json -o -name package-lock.json \) -print0         | xargs -0 -r sed -i \
           -e 's|"ws": "8.21.0"|"ws": "8.23.0"|g' \
           -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.0.tgz|g'
-      while IFS= read -r -d '' f; do
-        sed -i 's|ws-8.21.0|ws-8.23.0|g' "$f"
-      done < <(find "$out" -type f -print0 | xargs -0 -r grep -IlZ 'ws-8.21.0' || true)
-      if grep -R -n -E 'ws-8\.21\.0|"ws": "8.21.0"' "$out" >"$TMPDIR/openclaw-ws821.still" 2>/dev/null; then
-        echo "openclaw source still pins ws 8.21.0:" >&2
-        cat "$TMPDIR/openclaw-ws821.still" >&2
+      find "$out" -type f -exec grep -q 'ws-8.21.0' {} \; -exec sed -i 's|ws-8.21.0|ws-8.23.0|g' {} \;
+      if grep -R -n -E 'ws-8\.21\.0|"ws": "8.21.0"' "$out"; then
+        echo "openclaw source still pins ws 8.21.0" >&2
         exit 1
       fi
     '';
