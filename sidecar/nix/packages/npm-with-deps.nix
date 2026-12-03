@@ -151,22 +151,47 @@ in {
       };
       openclawNpmDeps = pkgs.stdenvNoCC.mkDerivation {
         name = "openclaw-npm-deps";
-        nativeBuildInputs = [ pkgs.nodejs_24 ];
+        nativeBuildInputs = [ pkgs.python3 ];
         dontUnpack = true;
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
         # Placeholder; rediscovered by sandbox-openclaw-ws823-hashbuild-seeded.sh.
         outputHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+        # Deterministic cacache put (same layout as nixpkgs prefetch-npm-deps).
+        # Do not call `npm cache add` — it stamps wall-clock metadata and drifts.
         buildPhase = ''
           mkdir -p "$out"
           cp -a ${openclawNpmDepsBase}/. "$out/"
           chmod -R u+w "$out"
-          export npm_config_cache="$out"
-          # Local tarball — no registry round-trip. Then normalize the bits npm
-          # stamps with wall-clock time so this fixed-output drv is reproducible.
-          npm cache add ${ws_8_21_0}
-          rm -rf "$out/_logs" "$out/_update-notifier-last-checked" "$out/_cacache/tmp"
-          find "$out/_cacache/index-v5" -type f -exec sed -i -E 's/"time":[0-9]+/"time":0/g' {} +
+          python3 - ${ws_8_21_0} "$out" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          tgz = Path(sys.argv[1]); out = Path(sys.argv[2])
+          url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz"
+          data = tgz.read_bytes()
+          digest = hashlib.sha512(data).digest()
+          integrity = "sha512-" + __import__("base64").b64encode(digest).decode()
+          content = out / "_cacache" / "content-v2" / "sha512" / digest.hex()[0:2] / digest.hex()[2:4] / digest.hex()[4:]
+          content.parent.mkdir(parents=True, exist_ok=True)
+          content.write_bytes(data)
+          key = f"make-fetch-happen:request-cache:{url}"
+          kh = hashlib.sha256(key.encode()).hexdigest()
+          index = out / "_cacache" / "index-v5" / kh[0:2] / kh[2:4] / kh[4:]
+          index.parent.mkdir(parents=True, exist_ok=True)
+          entry = {
+            "key": key,
+            "integrity": integrity,
+            "time": 0,
+            "size": len(data),
+            "metadata": {"url": url, "options": {"compress": True}},
+          }
+          body = json.dumps(entry, separators=(",", ":"))
+          line = f"{hashlib.sha1(body.encode()).hexdigest()}\t{body}"
+          if index.exists() and index.stat().st_size > 0:
+            index.write_bytes(index.read_bytes() + b"\n" + line.encode())
+          else:
+            index.write_text(line)
+          PY
           find "$out" -exec touch -h -d @1 {} +
         '';
         installPhase = "true";
