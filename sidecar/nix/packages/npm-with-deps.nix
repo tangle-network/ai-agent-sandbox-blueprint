@@ -92,6 +92,13 @@ let
       cp ${../npm-locks/openclaw/package.json} "$out/package.json"
       cp ${../npm-locks/openclaw/npm-shrinkwrap.json} "$out/npm-shrinkwrap.json"
       rm -f "$out/package-lock.json"
+      # Published openclaw 2026.7.1-2 and its extension package.json files still pin ws 8.21.0.
+      # The catalogue lock/overrides raise the runtime copy to 8.23.0; scrub the source tree so
+      # npm offline install does not re-request the vulnerable tarball.
+      find "$out" -type f -name package.json -print0 | xargs -0 sed -i 's/"ws": "8.21.0"/"ws": "8.23.0"/g'
+      if [[ -f "$out/package.published.json" ]]; then
+        sed -i 's/"ws": "8.21.0"/"ws": "8.23.0"/g' "$out/package.published.json"
+      fi
     '';
   };
 in {
@@ -127,7 +134,7 @@ in {
     npmPackage = "openclaw";
     entry = "openclaw.mjs";
     lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-eDM5t4WQqibWHFWr/+g+Abf6piWiDvr3ipgkRiqyuJg=";
+    npmDepsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
