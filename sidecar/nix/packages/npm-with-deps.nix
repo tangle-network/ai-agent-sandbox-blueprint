@@ -135,6 +135,13 @@ in {
 
   openclaw =
     let
+      # Published openclaw still triggers a phantom offline fetch of ws 8.21.0 even
+      # after catalogue/source scrub to 8.23.0. Seed that tarball into the npmDeps
+      # cache (Dependabot only reads the lock, which stays on 8.23.0).
+      ws_8_21_0 = pkgs.fetchurl {
+        url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz";
+        hash = "sha256-c7JilbQPGREahG+jy3e+5OsqqG9XIdbgPjywNCTxTKg=";
+      };
       openclawNpmDepsBase = pkgs.fetchNpmDeps {
         name = "openclaw-npm-deps-base";
         src = ../npm-locks/openclaw;
@@ -144,17 +151,23 @@ in {
       };
       openclawNpmDeps = pkgs.stdenvNoCC.mkDerivation {
         name = "openclaw-npm-deps";
-        nativeBuildInputs = [ pkgs.nodejs_24 pkgs.cacert ];
+        nativeBuildInputs = [ pkgs.nodejs_24 ];
         dontUnpack = true;
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
+        # Placeholder; rediscovered by sandbox-openclaw-ws823-hashbuild-seeded.sh.
         outputHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
         buildPhase = ''
           mkdir -p "$out"
           cp -a ${openclawNpmDepsBase}/. "$out/"
           chmod -R u+w "$out"
           export npm_config_cache="$out"
-          npm cache add ws@8.21.0
+          # Local tarball — no registry round-trip. Then normalize the bits npm
+          # stamps with wall-clock time so this fixed-output drv is reproducible.
+          npm cache add ${ws_8_21_0}
+          rm -rf "$out/_logs" "$out/_update-notifier-last-checked" "$out/_cacache/tmp"
+          find "$out/_cacache/index-v5" -type f -exec sed -i -E 's/"time":[0-9]+/"time":0/g' {} +
+          find "$out" -exec touch -h -d @1 {} +
         '';
         installPhase = "true";
       };
