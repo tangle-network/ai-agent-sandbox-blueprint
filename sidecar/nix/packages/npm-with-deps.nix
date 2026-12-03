@@ -140,7 +140,7 @@ in {
       # cache (Dependabot only reads the lock, which stays on 8.23.0).
       ws_8_21_0 = pkgs.fetchurl {
         url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz";
-        hash = "sha256-c7JilbQPGREahG+jy3e+5OsqqG9XIdbgPjywNCTxTKg=";
+        hash = "sha256-0ItyazquOg/tUhig2aSyrI111K1FOpJx21X+OOlOtM8=";
       };
       openclawNpmDepsBase = pkgs.fetchNpmDeps {
         name = "openclaw-npm-deps-base";
