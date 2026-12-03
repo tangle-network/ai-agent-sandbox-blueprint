@@ -91,6 +91,19 @@ let
       mv "$out/package.json" "$out/package.published.json"
       cp ${../npm-locks/openclaw/package.json} "$out/package.json"
       cp ${../npm-locks/openclaw/npm-shrinkwrap.json} "$out/npm-shrinkwrap.json"
+      rm -f "$out/package-lock.json"
+      # Published openclaw 2026.7.1-2 ships ws 8.21.0 in package.json, extension manifests,
+      # and a bundled shrinkwrap. Catalogue lock raises the runtime copy to 8.23.0; scrub every
+      # residual 8.21.0 ws pin so npm offline install cannot re-request that tarball.
+      find "$out" -type f \( -name 'package.json' -o -name 'package.published.json' -o -name 'npm-shrinkwrap.json' -o -name 'package-lock.json' \) -print0         | xargs -0 -r sed -i \
+          -e 's|"ws": "8.21.0"|"ws": "8.23.0"|g' \
+          -e 's|"ws":"8.21.0"|"ws":"8.23.0"|g' \
+          -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.0.tgz|g'
+      find "$out" -type f -exec grep -q 'ws-8.21.0' {} \; -exec sed -i 's|ws-8.21.0|ws-8.23.0|g' {} \;
+      if grep -R -n -E 'ws-8\.21\.0|"ws": ?"8.21.0"' "$out"; then
+        echo "openclaw source still pins ws 8.21.0" >&2
+        exit 1
+      fi
     '';
   };
 in {
@@ -120,21 +133,88 @@ in {
     license = lib.licenses.mit;
   };
 
-  openclaw = mkNpmCli {
-    name = "openclaw";
-    version = openclawVersion;
-    npmPackage = "openclaw";
-    entry = "openclaw.mjs";
-    lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-gesjAXXh0Y9y/HKrgMRsd0M75j+AfD5pcptcgte7Nd4=";
-    src = openclawSource;
-    installSourceTree = true;
-    restorePackageJsonFrom = "package.published.json";
-    license = lib.licenses.mit;
-    # openclaw 2026.7.1-2 / @openclaw/fs-safe 0.4.1 still pass gzip: to tar.x;
-    # tar 8 removed that option (auto-detects gzip from magic for file archives).
-    extraInstallCommands = ''
-      python3 ${../npm-locks/openclaw/strip-tar8-gzip.py} "$runtime_root"
-    '';
-  };
+  openclaw =
+    let
+      # Published openclaw still triggers a phantom offline fetch of ws 8.21.0 even
+      # after catalogue/source scrub to 8.23.0. Seed that tarball into the npmDeps
+      # cache (Dependabot only reads the lock, which stays on 8.23.0).
+      ws_8_21_0 = pkgs.fetchurl {
+        url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz";
+        hash = "sha256-0ItyazquOg/tUhig2aSyrI111K1FOpJx21X+OOlOtM8=";
+      };
+      openclawNpmDepsBase = pkgs.fetchNpmDeps {
+        name = "openclaw-npm-deps-base";
+        src = ../npm-locks/openclaw;
+        # Base catalogue lock cache (ws 8.23.0 only).
+        hash = "sha256-t0pDKtzeSuA+Sg4M1wWW4PSaW/i9D31tVzZALrqPOGU=";
+        fetcherVersion = 2;
+      };
+      openclawNpmDeps = pkgs.stdenvNoCC.mkDerivation {
+        name = "openclaw-npm-deps";
+        nativeBuildInputs = [ pkgs.python3 ];
+        dontUnpack = true;
+        outputHashMode = "recursive";
+        outputHashAlgo = "sha256";
+        # Placeholder; rediscovered by sandbox-openclaw-ws823-hashbuild-seeded.sh.
+        outputHash = "sha256-DWjp5z/fRITLSj6gwWDfZ/Up/hO7S68H5IjDnu5eowg=";
+        # Deterministic cacache put (same layout as nixpkgs prefetch-npm-deps).
+        # Do not call `npm cache add` — it stamps wall-clock metadata and drifts.
+        buildPhase = ''
+          mkdir -p "$out"
+          cp -a ${openclawNpmDepsBase}/. "$out/"
+          chmod -R u+w "$out"
+          python3 - ${ws_8_21_0} "$out" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          tgz = Path(sys.argv[1]); out = Path(sys.argv[2])
+          url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz"
+          data = tgz.read_bytes()
+          digest = hashlib.sha512(data).digest()
+          integrity = "sha512-" + __import__("base64").b64encode(digest).decode()
+          content = out / "_cacache" / "content-v2" / "sha512" / digest.hex()[0:2] / digest.hex()[2:4] / digest.hex()[4:]
+          content.parent.mkdir(parents=True, exist_ok=True)
+          content.write_bytes(data)
+          key = f"make-fetch-happen:request-cache:{url}"
+          kh = hashlib.sha256(key.encode()).hexdigest()
+          index = out / "_cacache" / "index-v5" / kh[0:2] / kh[2:4] / kh[4:]
+          index.parent.mkdir(parents=True, exist_ok=True)
+          entry = {
+            "key": key,
+            "integrity": integrity,
+            "time": 0,
+            "size": len(data),
+            "metadata": {"url": url, "options": {"compress": True}},
+          }
+          body = json.dumps(entry, separators=(",", ":"))
+          line = f"{hashlib.sha1(body.encode()).hexdigest()}\t{body}"
+          if index.exists() and index.stat().st_size > 0:
+            index.write_bytes(index.read_bytes() + b"\n" + line.encode())
+          else:
+            index.write_text(line)
+          PY
+          find "$out" -exec touch -h -d @1 {} +
+        '';
+        installPhase = "true";
+      };
+      base = mkNpmCli {
+        name = "openclaw";
+        version = openclawVersion;
+        npmPackage = "openclaw";
+        entry = "openclaw.mjs";
+        lockfileDir = ../npm-locks/openclaw;
+        # Unused: overridden below. Keep a placeholder hash for the mkNpmCli interface.
+        npmDepsHash = "sha256-t0pDKtzeSuA+Sg4M1wWW4PSaW/i9D31tVzZALrqPOGU=";
+        src = openclawSource;
+        installSourceTree = true;
+        restorePackageJsonFrom = "package.published.json";
+        makeCacheWritable = false;
+        fetcherVersion = 2;
+        license = lib.licenses.mit;
+        extraInstallCommands = ''
+          python3 ${../npm-locks/openclaw/strip-tar8-gzip.py} "$runtime_root"
+        '';
+      };
+    in base.overrideAttrs (old: {
+      npmDeps = openclawNpmDeps;
+    });
 }
