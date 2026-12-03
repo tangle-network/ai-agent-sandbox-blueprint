@@ -76,6 +76,21 @@
     "protobufjs": "7.6.5",
     "tar": "8.0.5",
     "@hono/node-server": "2.0.10",
-    "ws": "8.23.0"
+    "ws": "$ws",
+    "@google/genai": {
+      "ws": "8.23.0"
+    },
+    "@mistralai/mistralai": {
+      "ws": "8.23.0"
+    },
+    "@openclaw/ai": {
+      "ws": "8.23.0",
+      "@google/genai": {
+        "ws": "8.23.0"
+      },
+      "@mistralai/mistralai": {
+        "ws": "8.23.0"
+      }
+    }
   }
 }
