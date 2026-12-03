@@ -18,6 +18,8 @@ let
     fetcherVersion ? 1,
     wrapperArgs ? "",
     license ? lib.licenses.unfree,
+    # Optional shell run after the tree is copied to $out (before wrapping).
+    extraInstallCommands ? "",
   }: pkgs.stdenv.mkDerivation {
     pname = name;
     inherit version src makeCacheWritable;
@@ -26,6 +28,7 @@ let
       pkgs.nodejs_24
       pkgs.npmHooks.npmConfigHook
       pkgs.makeWrapper
+      pkgs.python3
     ];
 
     npmFlags = [ "--ignore-scripts" ];
@@ -58,6 +61,7 @@ let
       ''}
 
       chmod -R u+w,go-w "$out/lib"
+      ${extraInstallCommands}
       makeWrapper ${pkgs.nodejs_24}/bin/node "$out/bin/${binary}" \
         --add-flags "$runtime_root/${entry}" \
         ${wrapperArgs}
@@ -122,10 +126,15 @@ in {
     npmPackage = "openclaw";
     entry = "openclaw.mjs";
     lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-FYkD12yJHgKwhz2P3pxGyrS9AJNkgUvi7V42S3w8OEs=";
+    npmDepsHash = "sha256-gesjAXXh0Y9y/HKrgMRsd0M75j+AfD5pcptcgte7Nd4=";
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
     license = lib.licenses.mit;
+    # openclaw 2026.7.1-2 / @openclaw/fs-safe 0.4.1 still pass gzip: to tar.x;
+    # tar 8 removed that option (auto-detects gzip from magic for file archives).
+    extraInstallCommands = ''
+      python3 ${../npm-locks/openclaw/strip-tar8-gzip.py} "$runtime_root"
+    '';
   };
 }
