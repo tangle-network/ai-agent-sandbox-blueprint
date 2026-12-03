@@ -126,7 +126,7 @@ in {
     npmPackage = "openclaw";
     entry = "openclaw.mjs";
     lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-FYkD12yJHgKwhz2P3pxGyrS9AJNkgUvi7V42S3w8OEs=";
+    npmDepsHash = "sha256-gesjAXXh0Y9y/HKrgMRsd0M75j+AfD5pcptcgte7Nd4=";
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
