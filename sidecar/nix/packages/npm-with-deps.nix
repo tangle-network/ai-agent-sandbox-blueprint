@@ -156,7 +156,7 @@ in {
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
         # Placeholder; rediscovered by sandbox-openclaw-ws823-hashbuild-seeded.sh.
-        outputHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+        outputHash = "sha256-DWjp5z/fRITLSj6gwWDfZ/Up/hO7S68H5IjDnu5eowg=";
         # Deterministic cacache put (same layout as nixpkgs prefetch-npm-deps).
         # Do not call `npm cache add` — it stamps wall-clock metadata and drifts.
         buildPhase = ''
