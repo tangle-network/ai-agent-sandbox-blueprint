@@ -143,7 +143,7 @@ in {
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
-    makeCacheWritable = true;
+    makeCacheWritable = false;
     fetcherVersion = 2;
     license = lib.licenses.mit;
     # openclaw 2026.7.1-2 / @openclaw/fs-safe 0.4.1 still pass gzip: to tar.x;
