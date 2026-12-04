@@ -167,10 +167,7 @@ fn extended_lifetime(created_at: u64, current: u64, paid_until: u64) -> u64 {
 /// keep the requested lifetime. When the chain is unreachable the clamp
 /// fails open — the requested lifetime stands and the watcher reconciles
 /// later. A service whose paid window has fully elapsed fails creation.
-pub async fn clamp_lifetime_to_paid_time(
-    service_id: u64,
-    requested: u64,
-) -> Result<u64, String> {
+pub async fn clamp_lifetime_to_paid_time(service_id: u64, requested: u64) -> Result<u64, String> {
     let Some(config) = ServiceExtensionConfig::from_env(service_id) else {
         return Ok(requested); // subsystem disabled
     };
@@ -239,11 +236,8 @@ impl ServiceExtensionWatcher {
                 continue;
             }
             summary.running += 1;
-            let target = extended_lifetime(
-                record.created_at,
-                record.max_lifetime_seconds,
-                paid_until,
-            );
+            let target =
+                extended_lifetime(record.created_at, record.max_lifetime_seconds, paid_until);
             if target <= record.max_lifetime_seconds {
                 continue;
             }

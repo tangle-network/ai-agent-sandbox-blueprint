@@ -30,7 +30,7 @@ use ai_agent_sandbox_blueprint_lib::service_extension::{
 };
 use anyhow::Result;
 use blueprint_anvil_testing_utils::TangleHarness;
-use blueprint_sdk::alloy::primitives::{Address, Bytes, B256, U256, keccak256};
+use blueprint_sdk::alloy::primitives::{Address, B256, Bytes, U256, keccak256};
 use blueprint_sdk::alloy::providers::{Provider, ProviderBuilder};
 use blueprint_sdk::alloy::sol;
 use blueprint_sdk::alloy::sol_types::SolCall;
@@ -217,7 +217,9 @@ const QUOTE_TYPE_STRING: &str = "QuoteDetails(address requester,uint64 blueprint
 /// `SignatureLib.computeDomainSeparator("TangleQuote", "1", contract)` and
 /// `SignatureLib.hashQuote`.
 fn quote_digest(details: &ITangleActions::QuoteDetails, chain_id: u64, verifier: Address) -> B256 {
-    let domain_type_hash = keccak256(b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
+    let domain_type_hash = keccak256(
+        b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)",
+    );
     let mut domain = Vec::with_capacity(5 * 32);
     domain.extend_from_slice(domain_type_hash.as_slice());
     domain.extend_from_slice(keccak256(b"TangleQuote").as_slice());
@@ -259,7 +261,9 @@ fn sign_as(digest: &B256, key_hex: &str, expected: Address) -> Vec<u8> {
         secret[i] = (hi << 4) | lo;
     }
     let signing = SigningKey::from_slice(&secret).expect("valid operator key");
-    let raw: Signature = signing.sign_prehash(digest.as_slice()).expect("sign digest");
+    let raw: Signature = signing
+        .sign_prehash(digest.as_slice())
+        .expect("sign digest");
     let normalized = raw.normalize_s().unwrap_or(raw);
     for y_odd in [false, true] {
         let recovery = RecoveryId::new(y_odd, false);
@@ -512,7 +516,12 @@ async fn real_extension_extends_and_reaper_honors_extended_deadline() -> Result<
     )?;
     store.insert(
         "ext-other-service".to_string(),
-        synthetic_record("ext-other-service", OTHER_SERVICE_ID, record_created, DECOY_LIFETIME),
+        synthetic_record(
+            "ext-other-service",
+            OTHER_SERVICE_ID,
+            record_created,
+            DECOY_LIFETIME,
+        ),
     )?;
 
     // ── Real extension with an EIP-712 quote signed by the operator ──
@@ -552,14 +561,20 @@ async fn real_extension_extends_and_reaper_honors_extended_deadline() -> Result<
     .await;
     let receipt = await_receipt(&provider, hash).await;
 
-    let topic = format!("{:#x}", keccak256(b"ServiceExtended(uint64,uint64,uint64,uint256)"));
+    let topic = format!(
+        "{:#x}",
+        keccak256(b"ServiceExtended(uint64,uint64,uint64,uint256)")
+    );
     let emitted = receipt["logs"]
         .as_array()
         .expect("receipt logs")
         .iter()
         .filter(|log| log["topics"][0].as_str() == Some(topic.as_str()))
         .count();
-    assert_eq!(emitted, 1, "ServiceExtended must be emitted once: {receipt}");
+    assert_eq!(
+        emitted, 1,
+        "ServiceExtended must be emitted once: {receipt}"
+    );
     let extended = reader
         .getService(service_id)
         .call()
@@ -617,9 +632,6 @@ async fn real_extension_extends_and_reaper_honors_extended_deadline() -> Result<
         "sandbox must be reaped once the extended deadline passes"
     );
     let decoy: Option<SandboxRecord> = store.get("ext-other-service")?;
-    assert!(
-        decoy.is_some(),
-        "other services' sandboxes must survive"
-    );
+    assert!(decoy.is_some(), "other services' sandboxes must survive");
     Ok(())
 }
