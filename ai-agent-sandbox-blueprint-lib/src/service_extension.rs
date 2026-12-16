@@ -305,7 +305,7 @@ mod tests {
         Service {
             blueprintId: 0,
             owner: Address::ZERO,
-            createdAt,
+            createdAt: created_at,
             ttl,
             terminatedAt: 0,
             lastPaymentAt: 0,
