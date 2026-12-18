@@ -15,7 +15,7 @@ import { baseSepolia, networks } from '~/lib/contracts/chains';
 const appMetadata = {
   appName: 'Tangle Sandbox Cloud',
   appDescription: 'AI Agent Sandbox Provisioning on Tangle Network',
-  appUrl: typeof window !== 'undefined' ? window.location.origin : 'https://cloud.tangle.tools',
+  appUrl: typeof window !== 'undefined' ? window.location.origin : 'https://agent-sandbox.blueprint.tangle.tools',
   appIcon: '/favicon.svg',
 } as const;
 
