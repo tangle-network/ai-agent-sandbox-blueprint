@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: frame-ancestors https://cloud.tangle.tools https://*.cloud.tangle.tools https://app.tangle.tools https://*.app.tangle.tools https://apps.tangle.tools https://*.apps.tangle.tools
+  Content-Security-Policy: frame-ancestors https://apps.tangle.tools https://*.apps.tangle.tools
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), midi=(), serial=()
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
