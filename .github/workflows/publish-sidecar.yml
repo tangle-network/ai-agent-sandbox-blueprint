@@ -97,8 +97,18 @@ jobs:
         run: |
           set -euo pipefail
           gh api --paginate "/orgs/${PACKAGE_OWNER}/packages/container/${PACKAGE_NAME}/versions?per_page=100" \
-            --jq '.[] | {id, created_at, tags: (.metadata.container.tags // [])}' \
+            --jq '.[] | {id, digest: .name, created_at, tags: (.metadata.container.tags // [])}' \
             > /tmp/sidecar-versions.jsonl
+
+          # A tagged image is only a list. The image itself is an untagged version that the list names, and without it
+          # the tag still answers but cannot be pulled. When one list cannot be read, this step stops and deletes nothing.
+          registry="https://ghcr.io/v2/${PACKAGE_OWNER}/${PACKAGE_NAME}/manifests"
+          token="$(curl -fsS "https://ghcr.io/token?scope=repository:${PACKAGE_OWNER}/${PACKAGE_NAME}:pull" | jq -er .token)"
+          jq -r 'select(.tags | length > 0) | .digest' /tmp/sidecar-versions.jsonl | while read -r digest; do
+            curl -fsS --retry 3 -H "Authorization: Bearer ${token}" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+              "${registry}/${digest}" | jq -r '.manifests[]?.digest'
+          done > /tmp/sidecar-parts.txt
 
           node <<'NODE' > /tmp/delete-versions.txt
           const fs = require('fs')
@@ -116,7 +126,8 @@ jobs:
             && version.tags.every((tag) => /^all-harness-[0-9a-f]{40}$/.test(tag))
 
           const shaOnly = versions.filter(isShaOnly)
-          const untagged = versions.filter((version) => version.tags.length === 0)
+          const parts = new Set(fs.readFileSync('/tmp/sidecar-parts.txt', 'utf8').split('\n'))
+          const untagged = versions.filter((version) => version.tags.length === 0 && !parts.has(version.digest))
           const deleteIds = [
             ...shaOnly.slice(keepSha),
             ...untagged.slice(keepUntagged),
