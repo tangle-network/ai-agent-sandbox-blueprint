@@ -93,13 +93,13 @@ let
       cp ${../npm-locks/openclaw/npm-shrinkwrap.json} "$out/npm-shrinkwrap.json"
       rm -f "$out/package-lock.json"
       # Published openclaw 2026.7.1-2 ships ws 8.21.0 in package.json, extension manifests,
-      # and a bundled shrinkwrap. Catalogue lock raises the runtime copy to 8.23.0; scrub every
+      # and a bundled shrinkwrap. Catalogue lock raises the runtime copy to 8.23.2; scrub every
       # residual 8.21.0 ws pin so npm offline install cannot re-request that tarball.
       find "$out" -type f \( -name 'package.json' -o -name 'package.published.json' -o -name 'npm-shrinkwrap.json' -o -name 'package-lock.json' \) -print0         | xargs -0 -r sed -i \
-          -e 's|"ws": "8.21.0"|"ws": "8.23.0"|g' \
-          -e 's|"ws":"8.21.0"|"ws":"8.23.0"|g' \
-          -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.0.tgz|g'
-      find "$out" -type f -exec grep -q 'ws-8.21.0' {} \; -exec sed -i 's|ws-8.21.0|ws-8.23.0|g' {} \;
+          -e 's|"ws": "8.21.0"|"ws": "8.23.2"|g' \
+          -e 's|"ws":"8.21.0"|"ws":"8.23.2"|g' \
+          -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.2.tgz|g'
+      find "$out" -type f -exec grep -q 'ws-8.21.0' {} \; -exec sed -i 's|ws-8.21.0|ws-8.23.2|g' {} \;
       if grep -R -n -E 'ws-8\.21\.0|"ws": ?"8.21.0"' "$out"; then
         echo "openclaw source still pins ws 8.21.0" >&2
         exit 1
@@ -136,8 +136,8 @@ in {
   openclaw =
     let
       # Published openclaw still triggers a phantom offline fetch of ws 8.21.0 even
-      # after catalogue/source scrub to 8.23.0. Seed that tarball into the npmDeps
-      # cache (Dependabot only reads the lock, which stays on 8.23.0).
+      # after catalogue/source scrub to 8.23.2. Seed that tarball into the npmDeps
+      # cache (Dependabot only reads the lock, which stays on 8.23.2).
       ws_8_21_0 = pkgs.fetchurl {
         url = "https://registry.npmjs.org/ws/-/ws-8.21.0.tgz";
         hash = "sha256-0ItyazquOg/tUhig2aSyrI111K1FOpJx21X+OOlOtM8=";
@@ -145,7 +145,7 @@ in {
       openclawNpmDepsBase = pkgs.fetchNpmDeps {
         name = "openclaw-npm-deps-base";
         src = ../npm-locks/openclaw;
-        # Base catalogue lock cache (ws 8.23.0 only).
+        # Base catalogue lock cache (ws 8.23.2 only).
         hash = "sha256-8ExlRHHDJwgi0lB8oQxRRNahmrOLfiK76DmY6fMn8q8=";
         fetcherVersion = 2;
       };
