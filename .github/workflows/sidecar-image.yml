@@ -29,7 +29,7 @@ concurrency:
 jobs:
   publish:
     if: github.repository == 'tangle-network/ai-agent-sandbox-blueprint'
-    uses: tangle-network/ai-agent-sandbox-blueprint/.github/workflows/publish-sidecar.yml@0cb5f3cf0ff40f697a57de6863607e7ec1b40c43
+    uses: tangle-network/ai-agent-sandbox-blueprint/.github/workflows/publish-sidecar.yml@de2d0c505af676f3e44bff58739a93563a207f09
     permissions:
       contents: read
       packages: write
