@@ -146,7 +146,7 @@ in {
         name = "openclaw-npm-deps-base";
         src = ../npm-locks/openclaw;
         # Base catalogue lock cache (ws 8.23.0 only).
-        hash = "sha256-Xcmhx8HGGIkejrlq809CVX8CnrFW0p/K6CCv2dbAi/M=";
+        hash = "sha256-8ExlRHHDJwgi0lB8oQxRRNahmrOLfiK76DmY6fMn8q8=";
         fetcherVersion = 2;
       };
       openclawNpmDeps = pkgs.stdenvNoCC.mkDerivation {
@@ -156,7 +156,7 @@ in {
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
         # Placeholder; rediscovered by sandbox-openclaw-ws823-hashbuild-seeded.sh.
-        outputHash = "sha256-CzTnbZntWtKrKlRa1q9FEr5oAQGYIi63ixASXV0+JHU=";
+        outputHash = "sha256-Bdh9ZslUvau5MOuIt9+mIJxZR+NVF7kxprImU5oy9oE=";
         # Deterministic cacache put (same layout as nixpkgs prefetch-npm-deps).
         # Do not call `npm cache add` — it stamps wall-clock metadata and drifts.
         buildPhase = ''
@@ -203,7 +203,7 @@ in {
         entry = "openclaw.mjs";
         lockfileDir = ../npm-locks/openclaw;
         # Unused: overridden below. Keep a placeholder hash for the mkNpmCli interface.
-        npmDepsHash = "sha256-Xcmhx8HGGIkejrlq809CVX8CnrFW0p/K6CCv2dbAi/M=";
+        npmDepsHash = "sha256-8ExlRHHDJwgi0lB8oQxRRNahmrOLfiK76DmY6fMn8q8=";
         src = openclawSource;
         installSourceTree = true;
         restorePackageJsonFrom = "package.published.json";
