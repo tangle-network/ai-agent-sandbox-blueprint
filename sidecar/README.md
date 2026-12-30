@@ -49,8 +49,9 @@ The workflow prunes old GHCR versions after successful publishes:
 
 - keeps the stable/release tags;
 - keeps the newest 20 SHA-only versions by default;
-- keeps the newest 5 untagged versions;
-- deletes older SHA-only and untagged package versions.
+- keeps the untagged versions that a tagged image is made of, because the tag cannot be pulled without them;
+- keeps the newest 5 other untagged versions;
+- deletes older SHA-only and untagged package versions, and nothing when it cannot read what an image is made of.
 
 ## Verify
 
