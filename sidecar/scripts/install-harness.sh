@@ -12,8 +12,6 @@ codex_version='0.144.6'
 codex_integrity='sha512-wk+2CWiBNXiJLBoN2D08N9RceWkSBnlgk5g2K1a4CXrP/C0gdlHyRUG7RFzm9y41DCK/7tvCct233JVxyFmznw=='
 gemini_version='0.55.1'
 gemini_integrity='sha512-leEv91V7J3YWhZdXqYIj4nTl0hXl8oNos5aVR0whPCFqVbRvoFPTzaQOHdI2UIT1wGgp+XdCi4qUrFDnUFN7RQ=='
-pi_version='1.5.0'
-pi_integrity='sha512-xNDZ5kqowO6Z03FS2gwAkPEGk1ssxVcYKQ6qZId84mFEvwACvvyc2l0vAMOS+c5zvxLRMLBE9r4y44IGYkMJaQ=='
 openclaw_version='2026.7.1-2'
 openclaw_integrity='sha512-ycF3yPcbjN6bUPeaUx6Mh6vze1hQWoD3CT/wWcmD7a8xaHHHRUaAlaq+lFxMHf1ssEgODVAwjlzYqp2twkYZ7g=='
 qwen_version='0.21.11'
@@ -23,9 +21,6 @@ copilot_integrity='sha512-uHBm2BYbKJgyfiKp1WokX7QUNHGvzEX0zaGeb3qM3CybP06rsJrX3J
 kimi_version='1.49.0'
 kimi_wheel_sha256='3a0ed632bed97f8bf05403309ea3823031051ca27264ff6d5f2b2b01bc90976e'
 kimi_wheel_url='https://files.pythonhosted.org/packages/31/44/677c07fcefb99bf28eefed1248fddc4880801576dd5aee911c9e6492c265/kimi_cli-1.49.0-py3-none-any.whl'
-prime_agent_version='0.7.2'
-prime_agent_package_sha256='bc5471f2a626d727b88a45eb745fff93b10c554a3c4fc5912f25d8c64b987f5e'
-prime_agent_package_url='https://pub-728493de92a943e2a9b2d17b4719f318.r2.dev/releases/v0.7.2/prime-agent-0.7.2.tgz'
 hermes_install_commit='8c8d55bd07575604a76f6df59bfbb42ceb6a71e6'
 hermes_installer_sha256='458ed1873bec1766ccd723b8a86338fbdf1caff5d43eae45065bc448cafa2dca'
 amp_version='0.0.1786651704-g574433'
@@ -87,7 +82,7 @@ download_verified() {
   verify_sha256 "$expected_sha256" "$destination"
 }
 
-install_npm_package() {
+pack_verified() {
   package="$1"
   version="$2"
   integrity="$3"
@@ -95,8 +90,31 @@ install_npm_package() {
   tarball_name="$(npm pack --silent --ignore-scripts --pack-destination "$package_dir" "$package@$version")"
   tarball="$package_dir/$(basename "$tarball_name")"
   verify_sha512_integrity "$integrity" "$tarball"
+}
+
+install_npm_package() {
+  pack_verified "$1" "$2" "$3"
   npm install -g --no-fund --no-audit "$tarball"
   rm -rf "$package_dir"
+}
+
+# Pi, Prime Agent and OpenClaw install from the locks of the Nix profile (sidecar/nix/npm-locks), so the image and the
+# profile carry the same packages. `npm install -g` would take whatever each package asks for, old versions included.
+start_locked_install() {
+  locks="${HARNESS_LOCKS:-$(dirname "$0")/../nix/npm-locks}/$1"
+  locked_dir="/usr/local/lib/harness/$1"
+  [ -f "$locks/package.json" ] || {
+    echo "no npm lock for $1 in $locks" >&2
+    exit 1
+  }
+  rm -rf "$locked_dir"
+  mkdir -p "$locked_dir"
+}
+
+finish_locked_install() {
+  chmod 0755 "$locked_dir/$2"
+  mkdir -p /usr/local/bin
+  ln -sf "$locked_dir/$2" "/usr/local/bin/$1"
 }
 
 copy_user_binary() {
@@ -181,26 +199,16 @@ install_uv() {
   rm -rf "$uv_dir"
 }
 
+# Prime Agent and Pi start from dist/cli.js. Their default dist/bundle has its own older ws and glob baked in, which no
+# lock can change, so it is removed.
 install_prime() {
   ensure_npm prime-agent
   install_uv
-  prime_dir="$(mktemp -d)"
-  prime_package="$prime_dir/prime-agent-$prime_agent_version.tgz"
-  download_verified "$prime_agent_package_url" "$prime_agent_package_sha256" "$prime_package"
-  npm install -g --no-fund --no-audit "$prime_package"
-  rm -rf "$prime_dir"
-  if command -v prime-agent >/dev/null 2>&1; then
-    return
-  fi
-  npm_bin="$(npm bin -g 2>/dev/null || true)"
-  if [ -n "$npm_bin" ] && [ -x "$npm_bin/prime-agent" ]; then
-    mkdir -p /usr/local/bin 2>/dev/null || true
-    ln -sf "$npm_bin/prime-agent" /usr/local/bin/prime-agent 2>/dev/null || true
-  fi
-  command -v prime-agent >/dev/null 2>&1 || {
-    echo "Prime Agent installer did not produce a prime-agent binary" >&2
-    exit 1
-  }
+  start_locked_install prime
+  cp "$locks/package.json" "$locks/package-lock.json" "$locked_dir/"
+  (cd "$locked_dir" && npm ci --no-fund --no-audit)
+  rm -rf "$locked_dir/node_modules/prime-agent/dist/bundle"
+  finish_locked_install prime-agent node_modules/prime-agent/dist/cli.js
 }
 
 install_hermes() {
@@ -309,12 +317,26 @@ install_factory_droids() {
 
 install_pi() {
   ensure_npm pi
-  install_npm_package '@earendil-works/pi-coding-agent' "$pi_version" "$pi_integrity"
+  start_locked_install pi
+  cp "$locks/package.json" "$locks/package-lock.json" "$locked_dir/"
+  (cd "$locked_dir" && npm ci --no-fund --no-audit)
+  rm -rf "$locked_dir/node_modules/@earendil-works/pi-coding-agent/dist/bundle"
+  finish_locked_install pi node_modules/@earendil-works/pi-coding-agent/dist/cli.js
 }
 
 install_openclaw() {
   ensure_npm openclaw
-  install_npm_package openclaw "$openclaw_version" "$openclaw_integrity"
+  start_locked_install openclaw
+  pack_verified openclaw "$openclaw_version" "$openclaw_integrity"
+  tar -xzf "$tarball" --strip-components=1 -C "$locked_dir"
+  rm -rf "$package_dir"
+  mv "$locked_dir/package.json" "$locked_dir/package.published.json"
+  cp "$locks/package.json" "$locks/npm-shrinkwrap.json" "$locked_dir/"
+  (cd "$locked_dir" && npm ci --no-fund --no-audit)
+  mv "$locked_dir/package.published.json" "$locked_dir/package.json"
+  (cd "$locked_dir" && node scripts/postinstall-bundled-plugins.mjs)
+  python3 "$locks/strip-tar8-gzip.py" "$locked_dir"
+  finish_locked_install openclaw openclaw.mjs
 }
 
 install_qwen() {

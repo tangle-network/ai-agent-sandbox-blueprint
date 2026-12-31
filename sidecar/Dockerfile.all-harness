@@ -28,8 +28,9 @@ RUN bun_dir="$(mktemp -d)" \
   && rm -rf "$bun_dir"
 
 COPY sidecar/scripts/install-harness.sh /usr/local/share/blueprint-sidecar/install-harness.sh
+COPY sidecar/nix/npm-locks/ /opt/npm-locks/
 RUN set -eu; \
-  sh /usr/local/share/blueprint-sidecar/install-harness.sh all; \
+  HARNESS_LOCKS=/opt/npm-locks sh /usr/local/share/blueprint-sidecar/install-harness.sh all; \
   mkdir -p /home/agent/.config/amp /home/agent/.local /root/.hermes
 
 FROM node@sha256:d649c27dae7ba0137b3cef5dd75baa422c08dc3d9e3fc0c23dfb172dc3cc6436 AS runtime
@@ -64,6 +65,10 @@ COPY sidecar/server/ /opt/blueprint-sidecar/
 COPY sidecar/scripts/verify-harnesses.sh /usr/local/bin/blueprint-verify-harnesses
 RUN chmod +x /usr/local/bin/blueprint-verify-harnesses \
   && blueprint-verify-harnesses
+
+# Stops the build when the finished image holds a package older than sidecar/package-minimums.json allows.
+RUN --mount=type=bind,source=sidecar,target=/tmp/sidecar \
+  node /tmp/sidecar/scripts/check-packages.js /tmp/sidecar/package-minimums.json /usr/local /opt /home /root
 
 ENV PATH="/home/agent/.local/bin:/usr/local/bin:${PATH}"
 ENV SIDECAR_CAPABILITIES="all_harness"
