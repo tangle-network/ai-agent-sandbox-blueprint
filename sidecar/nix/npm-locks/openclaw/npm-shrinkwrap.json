@@ -34,7 +34,7 @@
         "dotenv": "17.4.2",
         "express": "5.2.1",
         "file-type": "22.0.1",
-        "glob": "15.0.5",
+        "glob": "15.0.20",
         "grammy": "1.44.0",
         "highlight.js": "11.11.1",
         "hosted-git-info": "10.1.1",
@@ -61,7 +61,7 @@
         "undici": "8.12.4",
         "web-push": "3.6.7",
         "web-tree-sitter": "0.26.10",
-        "ws": "8.23.2",
+        "ws": "8.23.4",
         "yaml": "2.9.0",
         "zod": "4.6.7"
       },
@@ -175,7 +175,7 @@
         "google-auth-library": "^10.3.0",
         "p-retry": "^4.6.2",
         "protobufjs": "^7.5.4",
-        "ws": "8.23.2"
+        "ws": "8.23.4"
       },
       "engines": {
         "node": ">=20.0.0"
@@ -357,7 +357,7 @@
       "license": "Apache-2.0",
       "dependencies": {
         "@opentelemetry/semantic-conventions": "^1.40.0",
-        "ws": "8.23.2",
+        "ws": "8.23.4",
         "zod": "^3.25.0 || ^4.0.0",
         "zod-to-json-schema": "^3.25.0"
       },
@@ -476,7 +476,7 @@
         "google-auth-library": "^10.3.0",
         "p-retry": "^4.6.2",
         "protobufjs": "^7.5.4",
-        "ws": "8.23.2"
+        "ws": "8.23.4"
       },
       "engines": {
         "node": ">=20.0.0"
@@ -497,7 +497,7 @@
       "license": "Apache-2.0",
       "dependencies": {
         "@opentelemetry/semantic-conventions": "^1.40.0",
-        "ws": "8.23.2",
+        "ws": "8.23.4",
         "zod": "^3.25.0 || ^4.0.0",
         "zod-to-json-schema": "^3.25.0"
       },
@@ -888,7 +888,7 @@
         "@aws-sdk/credential-provider-node": ">=3.972.0 <4",
         "@smithy/hash-node": ">=4.3.0 <5",
         "@smithy/signature-v4": ">=5.4.0 <6",
-        "ws": "8.23.2",
+        "ws": "8.23.4",
         "zod": "^3.25 || ^4.0"
       },
       "peerDependenciesMeta": {
@@ -1019,9 +1019,9 @@
       }
     },
     "node_modules/@openclaw/ai/node_modules/ws": {
-      "version": "8.23.2",
-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.2.tgz",
-      "integrity": "sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==",
+      "version": "8.23.4",
+      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
+      "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
       "license": "MIT",
       "engines": {
         "node": ">=10.0.0"
@@ -2325,13 +2325,13 @@
       }
     },
     "node_modules/glob": {
-      "version": "15.0.5",
-      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.5.tgz",
-      "integrity": "sha512-mjC33OaVpvGP6fgQfG4IC/NdDnC50EgW0mTvOqMdW43l8UW7tU5iSUEhR8YgZ3z8lEiCCJKVocWcTmQgpnLIzw==",
+      "version": "15.0.20",
+      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.20.tgz",
+      "integrity": "sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==",
       "license": "BlueOak-1.0.0",
       "dependencies": {
-        "minimatch": "^11.0.13",
-        "path-scurry": "^4.1.2"
+        "minimatch": "^11.0.31",
+        "path-scurry": "^4.1.8"
       },
       "engines": {
         "node": "20 || >=22"
@@ -2993,7 +2993,7 @@
       "license": "MIT",
       "dependencies": {
         "https-proxy-agent": "^7.0.1",
-        "ws": "8.23.2",
+        "ws": "8.23.4",
         "yargs": "^17.7.2"
       },
       "bin": {
@@ -3096,7 +3096,7 @@
         "@aws-sdk/credential-provider-node": ">=3.972.0 <4",
         "@smithy/hash-node": ">=4.3.0 <5",
         "@smithy/signature-v4": ">=5.4.0 <6",
-        "ws": "8.23.2",
+        "ws": "8.23.4",
         "zod": "^3.25 || ^4.0"
       },
       "peerDependenciesMeta": {
@@ -4211,9 +4211,9 @@
       "license": "ISC"
     },
     "node_modules/ws": {
-      "version": "8.23.2",
-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.2.tgz",
-      "integrity": "sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==",
+      "version": "8.23.4",
+      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
+      "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
       "license": "MIT",
       "engines": {
         "node": ">=10.0.0"

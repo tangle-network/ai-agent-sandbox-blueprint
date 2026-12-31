@@ -114,8 +114,11 @@ The sidecar keeps the persistent Prime Agent config at
 `/home/agent/.prime/agent` and passes the official `--no-session` flag.
 Model credentials remain in the persistent config or environment variables such
 as `PRIME_API_KEY`.
-The image install pins Prime Agent `0.7.2`; update its package URL and checksum
-together in `sidecar/scripts/install-harness.sh`.
+The image and the Nix profile install Pi, Prime Agent and OpenClaw from the same
+locks in `sidecar/nix/npm-locks`; update a version there. OpenClaw's own package
+is also pinned in `sidecar/scripts/install-harness.sh` and `sidecar/nix/packages/npm-with-deps.nix`.
+The image build fails when it holds a package older than `sidecar/package-minimums.json`
+allows. After a new advisory, raise the version there.
 
 The sidecar sets `HERMES_HOME=/home/agent/.hermes` before every Hermes run, so
 sessions and state use one persistent location.

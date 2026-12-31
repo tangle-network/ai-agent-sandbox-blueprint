@@ -93,13 +93,13 @@ let
       cp ${../npm-locks/openclaw/npm-shrinkwrap.json} "$out/npm-shrinkwrap.json"
       rm -f "$out/package-lock.json"
       # Published openclaw 2026.7.1-2 ships ws 8.21.0 in package.json, extension manifests,
-      # and a bundled shrinkwrap. Catalogue lock raises the runtime copy to 8.23.2; scrub every
+      # and a bundled shrinkwrap. Catalogue lock raises the runtime copy to 8.23.4; scrub every
       # residual 8.21.0 ws pin so npm offline install cannot re-request that tarball.
       find "$out" -type f \( -name 'package.json' -o -name 'package.published.json' -o -name 'npm-shrinkwrap.json' -o -name 'package-lock.json' \) -print0         | xargs -0 -r sed -i \
-          -e 's|"ws": "8.21.0"|"ws": "8.23.2"|g' \
-          -e 's|"ws":"8.21.0"|"ws":"8.23.2"|g' \
-          -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.2.tgz|g'
-      find "$out" -type f -exec grep -q 'ws-8.21.0' {} \; -exec sed -i 's|ws-8.21.0|ws-8.23.2|g' {} \;
+          -e 's|"ws": "8.21.0"|"ws": "8.23.4"|g' \
+          -e 's|"ws":"8.21.0"|"ws":"8.23.4"|g' \
+          -e 's|ws/-/ws-8.21.0.tgz|ws/-/ws-8.23.4.tgz|g'
+      find "$out" -type f -exec grep -q 'ws-8.21.0' {} \; -exec sed -i 's|ws-8.21.0|ws-8.23.4|g' {} \;
       if grep -R -n -E 'ws-8\.21\.0|"ws": ?"8.21.0"' "$out"; then
         echo "openclaw source still pins ws 8.21.0" >&2
         exit 1
@@ -113,7 +113,7 @@ in {
     npmPackage = "@earendil-works/pi-coding-agent";
     entry = "dist/cli.js";
     lockfileDir = ../npm-locks/pi;
-    npmDepsHash = "sha256-FVzjiFbNq91lVuYo0fTf4cLJU55bCQyHoZnL6vK6hBA=";
+    npmDepsHash = "sha256-TijMsEoKUitIU5HqL/shcz+w9PlJsOqJHa82hz6ABzA=";
     makeCacheWritable = true;
     fetcherVersion = 2;
     license = lib.licenses.mit;
@@ -123,9 +123,10 @@ in {
     name = "prime-agent";
     version = "0.7.2";
     npmPackage = "prime-agent";
-    entry = "dist/bundle/cli.js";
+    # Not dist/bundle/cli.js: that file has its own older ws and glob baked in, which no lock can change.
+    entry = "dist/cli.js";
     lockfileDir = ../npm-locks/prime;
-    npmDepsHash = "sha256-ZP1W8WhY5C8bpeGfrAm1lNZS+Bcg3euQR9D5eszRJQw=";
+    npmDepsHash = "sha256-BqZyIekerjq9z6K2RvZ65p8N5bOZj5uchhQkz+6ouAY=";
     wrapperArgs = ''
       --set-default PRIME_AGENT_INSTALL_UV 1 \
       --prefix PATH : ${lib.makeBinPath [ pkgs.uv pkgs.python313 ]}
@@ -134,7 +135,7 @@ in {
   };
 
   # @openclaw/ai publishes its own shrinkwrap with ws 8.21.0. Our lock lists the same packages with
-  # ws 8.23.2 and leaves out that entry's `hasShrinkwrap`, because with it npm installs from theirs.
+  # ws 8.23.4 and leaves out that entry's `hasShrinkwrap`, because with it npm installs from theirs.
   # If a regenerated lock brings the flag back, the offline install fails on ws 8.21.0: remove it again.
   openclaw = mkNpmCli {
     name = "openclaw";
@@ -142,7 +143,7 @@ in {
     npmPackage = "openclaw";
     entry = "openclaw.mjs";
     lockfileDir = ../npm-locks/openclaw;
-    npmDepsHash = "sha256-4DuW4X0TskFiX5cmwlK6RN8epRVVutIE2Strx7aWt5A=";
+    npmDepsHash = "sha256-22NWgDWxTVNVtBagbU2GkxTR6HamPUWOnuNwpvOTetc=";
     src = openclawSource;
     installSourceTree = true;
     restorePackageJsonFrom = "package.published.json";
